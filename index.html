@@ -6,7 +6,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>インカの黄金 チーム対抗チキンレース v1.3</title>
+  <title>インカの黄金 チーム対抗チキンレース v1.6</title>
   <style>
     :root {
       --bg: #1f1914;
@@ -164,6 +164,31 @@
       color: var(--gold);
       text-align: center;
       font-size: 1.6rem;
+    }
+
+    .howto-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .howto-toggle button {
+      padding: 8px 18px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .howto-toggle button.selected {
+      background: var(--gold);
+      color: var(--text-dark);
+      border-color: #fff;
     }
 
     .howto-section {
@@ -659,15 +684,25 @@
     }
 
     .choice-btn {
-      padding: 14px 6px;
+      padding: 12px 6px;
       font-size: 1.15rem;
       font-weight: 900;
       border-radius: 12px;
       border: 3px solid transparent;
       cursor: pointer;
       color: #fff;
-      opacity: 0.45;
+      opacity: 0.65;
       transition: transform 0.1s, opacity 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     .choice-btn.go {
@@ -676,6 +711,16 @@
 
     .choice-btn.back {
       background: var(--back-color);
+    }
+
+    .solo-bonus-tag {
+      font-size: 0.78rem;
+      font-weight: bold;
+      background: rgba(255, 209, 102, 0.95);
+      color: #2c1e12;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .choice-btn.selected {
@@ -777,7 +822,7 @@
 </head>
 <body>
   <header>
-    <h1>インカの黄金 チーム対抗チキンレース v1.3</h1>
+    <h1>インカの黄金 チーム対抗チキンレース v1.6</h1>
     <div class="header-controls">
       <span id="round-badge" class="badge" style="display:none;">第 1 / 3 ラウンド</span>
       <button id="sound-btn" class="icon-btn" onclick="toggleSound()">🔊 音: ON</button>
@@ -790,7 +835,7 @@
     <div class="home-box">
       <div class="home-icon">🏛️💎</div>
       <h2 class="home-title">インカの黄金<br>チーム対抗チキンレース</h2>
-      <p class="home-sub">進むか、戻るか。みんなで宝石をねらえ！（全30枚のカード）</p>
+      <p class="home-sub" id="home-sub">進むか、戻るか。みんなで宝石をねらえ！（全30枚のカード）</p>
       <div class="home-buttons">
         <button class="start-btn" onclick="goSetup()">▶ スタート</button>
         <button class="secondary-btn" onclick="goHowTo()">🃏 遊び方（全カード一覧）</button>
@@ -800,11 +845,15 @@
 
   <section id="howto-screen" class="screen">
     <div class="howto-box">
-      <h2>🃏 山札の全カード一覧（合計 30枚）</h2>
+      <h2 id="howto-title">🃏 山札の全カード一覧（合計 30枚）</h2>
+      <div class="howto-toggle" id="howto-trap-toggle">
+        <button type="button" onclick="setTrapCount(2)">ワナ各2枚（計25枚・やさしい）</button>
+        <button type="button" class="selected" onclick="setTrapCount(3)">ワナ各3枚（計30枚・スリル）</button>
+      </div>
 
       <div class="howto-section">
         <h3>
-          <span>💎 宝石カード（15枚 ／ 出る確率 50%）</span>
+          <span id="howto-gem-heading">💎 宝石カード（15枚 ／ 出る確率 50%）</span>
           <span style="color:#74c69d; font-size:0.95rem;">最高 17個</span>
         </h3>
         <div class="card-grid-preview" id="preview-gems"></div>
@@ -812,7 +861,7 @@
 
       <div class="howto-section">
         <h3>
-          <span>⚠ ワナカード（5種類 × 各3枚 ＝ 15枚 ／ 出る確率 50%）</span>
+          <span id="howto-trap-heading">⚠ ワナカード（5種類 × 各3枚 ＝ 15枚 ／ 出る確率 50%）</span>
           <span style="color:#ffd166; font-size:0.95rem;">同じワナに 2回 かかるとアウト！</span>
         </h3>
         <div class="card-grid-preview" id="preview-traps"></div>
@@ -847,6 +896,14 @@
       </div>
 
       <div class="setting-row">
+        <label>ワナの枚数（各種類）</label>
+        <div class="radio-group" id="trap-count-group">
+          <button type="button" onclick="setTrapCount(2)">2枚ずつ（やさしい・計25枚）</button>
+          <button type="button" class="selected" onclick="setTrapCount(3)">3枚ずつ（スリル・計30枚）</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
         <label>チーム名</label>
         <div class="team-inputs" id="team-inputs"></div>
       </div>
@@ -867,7 +924,7 @@
           <span>出ているワナ：なし</span>
         </div>
       </div>
-      <div class="pool-info" id="pool-info">💎 あまった宝石の合計（最後の人がまとめてもらえるよ）: <span class="pool-num">0</span></div>
+      <div class="pool-info" id="pool-info">💎 道に残っている宝石（単独で戻ると総取り！）: <span class="pool-num">0</span></div>
     </div>
 
     <div class="stage-area">
@@ -927,6 +984,7 @@
 
     let teamCount = 3;
     let totalRounds = 3;
+    let trapsPerType = 3;
     let currentRound = 1;
     let teams = [];
     let deck = [];
@@ -1017,6 +1075,7 @@
       document.getElementById("round-badge").style.display = "none";
       document.getElementById("reset-btn").style.display = "none";
       document.getElementById("home-btn").style.display = "inline-block";
+      renderCardPreview();
       showScreen("howto-screen");
     }
 
@@ -1028,6 +1087,21 @@
     }
 
     function renderCardPreview() {
+      const gemCount = TREASURE_VALUES.length;
+      const trapCountTotal = TRAPS.length * trapsPerType;
+      const total = gemCount + trapCountTotal;
+      const gemPct = Math.round((gemCount / total) * 100);
+      const trapPct = 100 - gemPct;
+
+      document.getElementById("home-sub").textContent =
+        `進むか、戻るか。みんなで宝石をねらえ！（全${total}枚のカード）`;
+      document.getElementById("howto-title").textContent =
+        `🃏 山札の全カード一覧（合計 ${total}枚）`;
+      document.getElementById("howto-gem-heading").textContent =
+        `💎 宝石カード（${gemCount}枚 ／ 出る確率 ${gemPct}%）`;
+      document.getElementById("howto-trap-heading").textContent =
+        `⚠ ワナカード（${TRAPS.length}種類 × 各${trapsPerType}枚 ＝ ${trapCountTotal}枚 ／ 出る確率 ${trapPct}%）`;
+
       const gemsEl = document.getElementById("preview-gems");
       gemsEl.innerHTML = TREASURE_VALUES.map(v => `
         <div class="mini-card gem">
@@ -1039,7 +1113,7 @@
       const trapsEl = document.getElementById("preview-traps");
       let trapCardsHtml = "";
       TRAPS.forEach(t => {
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < trapsPerType; i++) {
           trapCardsHtml += `
             <div class="mini-card trap">
               <div class="m-icon">${t.icon}</div>
@@ -1083,13 +1157,24 @@
       });
     }
 
+    function setTrapCount(count) {
+      trapsPerType = count;
+      document.querySelectorAll("#trap-count-group button").forEach((btn, idx) => {
+        btn.classList.toggle("selected", idx + 2 === count);
+      });
+      document.querySelectorAll("#howto-trap-toggle button").forEach((btn, idx) => {
+        btn.classList.toggle("selected", idx + 2 === count);
+      });
+      renderCardPreview();
+    }
+
     function buildDeck() {
       const cards = [];
       TREASURE_VALUES.forEach(v => {
         cards.push({ type: "treasure", value: v, icon: "💎", label: "ほうせき" });
       });
       TRAPS.forEach(t => {
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < trapsPerType; i++) {
           cards.push({ type: "trap", id: t.id, icon: t.icon, label: t.label });
         }
       });
@@ -1112,7 +1197,7 @@
           safe: 0,
           temp: 0,
           status: "exploring",
-          choice: "go"
+          choice: null
         });
       }
       currentRound = 1;
@@ -1133,12 +1218,12 @@
       teams.forEach(t => {
         t.temp = 0;
         t.status = "exploring";
-        t.choice = "go";
+        t.choice = null;
       });
 
       document.getElementById("round-badge").textContent = `第 ${currentRound} / ${totalRounds} ラウンド`;
       setCardDisplay("default", "🏛️", "", "カードをめくって\nスタート！");
-      const carryText = leftoverGems > 0 ? `（前のラウンドから 余り宝石 ${leftoverGems}個 を持ち越し中！）` : "";
+      const carryText = leftoverGems > 0 ? `（前のラウンドから 道に残り ${leftoverGems}個 を持ち越し中！）` : "";
       setMessage(`第${currentRound}ラウンド開始！${carryText}「最初のカードをめくる」を押してね！`);
       updateMainButton();
       renderStatus();
@@ -1176,7 +1261,7 @@
         }).join("");
       }
       document.getElementById("pool-info").innerHTML =
-        `💎 あまった宝石の合計（最後の人がまとめてもらえるよ）: <span class="pool-num">${leftoverGems}</span>`;
+        `💎 道に残っている宝石（単独で戻ると総取り！）: <span class="pool-num">${leftoverGems}</span>`;
 
       const gemRemain = deck.filter(c => c.type === "treasure").length;
       const trapRemain = deck.filter(c => c.type === "trap").length;
@@ -1201,6 +1286,7 @@
       t.choice = choice;
       playTone(choice === "go" ? 520 : 380, 0.08, "sine", 0, 0.09);
       renderTeams();
+      updateMainButton();
     }
 
     function renderTeams() {
@@ -1221,10 +1307,13 @@
 
         if (t.status === "exploring" && (phase === "choosing" || phase === "firstDraw")) {
           const disabledAttr = phase === "firstDraw" ? "disabled" : "";
+          const soloBadge = leftoverGems > 0
+            ? `<span class="solo-bonus-tag">単独なら+${leftoverGems}個！</span>`
+            : "";
           actionHtml = `
             <div class="choice-buttons">
-              <button class="choice-btn go ${t.choice === "go" ? "selected" : ""}" ${disabledAttr} onclick="selectChoice(${t.id}, 'go')">進む</button>
-              <button class="choice-btn back ${t.choice === "back" ? "selected" : ""}" ${disabledAttr} onclick="selectChoice(${t.id}, 'back')">戻る</button>
+              <button class="choice-btn go ${t.choice === "go" ? "selected" : ""}" ${disabledAttr} onclick="selectChoice(${t.id}, 'go')"><span>進む</span></button>
+              <button class="choice-btn back ${t.choice === "back" ? "selected" : ""}" ${disabledAttr} onclick="selectChoice(${t.id}, 'back')"><span>戻る</span>${soloBadge}</button>
             </div>
           `;
         } else if (t.status === "returned") {
@@ -1264,7 +1353,13 @@
       if (phase === "firstDraw") {
         btn.textContent = "最初のカードをめくる！";
       } else if (phase === "choosing") {
-        btn.textContent = "結果オープン ＆ 次のカード！";
+        const undecidedCount = teams.filter(t => t.status === "exploring" && t.choice === null).length;
+        if (undecidedCount > 0) {
+          btn.textContent = `進む・戻るをえらんでね（残り ${undecidedCount}チーム）`;
+          btn.disabled = true;
+        } else {
+          btn.textContent = "結果オープン ＆ 次のカード！";
+        }
       } else if (phase === "suspense") {
         btn.textContent = "めくり中…";
         btn.disabled = true;
@@ -1279,6 +1374,8 @@
       if (phase === "firstDraw") {
         drawNextCard();
       } else if (phase === "choosing") {
+        const undecidedCount = teams.filter(t => t.status === "exploring" && t.choice === null).length;
+        if (undecidedCount > 0) return;
         resolveChoicesAndDraw();
       } else if (phase === "roundEnd") {
         if (currentRound < totalRounds) {
@@ -1309,7 +1406,7 @@
       if (stillExploring.length === 0) {
         phase = "roundEnd";
         const carryMsg = leftoverGems > 0
-          ? `（余った ${leftoverGems}個 は次のラウンドへ持ち越し！）`
+          ? `（道に残り ${leftoverGems}個 は次のラウンドへ持ち越し！）`
           : "";
         const msg = returningTeams.map(t => t.name).join("・") + ` が無事に帰還！ラウンド終了！${carryMsg}`;
         setCardDisplay("treasure", "⛺", "全員帰還", "おめでとう！", true);
@@ -1323,7 +1420,7 @@
       renderStatus();
       renderTeams();
       const returnText = returningTeams.length > 0
-        ? `${returningTeams.map(t => t.name).join("・")} が帰還！（あまった宝石 +${bonusPerTeam}） `
+        ? `${returningTeams.map(t => t.name).join("・")} が帰還！（道ボーナス +${bonusPerTeam}） `
         : "";
       drawNextCard(returnText);
     }
@@ -1354,11 +1451,11 @@
           const rem = card.value % exploringTeams.length;
           exploringTeams.forEach(t => {
             t.temp += share;
-            t.choice = "go";
+            t.choice = null;
           });
           leftoverGems += rem;
           setCardDisplay("treasure", card.icon, `+${card.value}`, "", true);
-          setMessage(`${prefixMsg}宝石 ${card.value}個 発見！ 進むチームに ${share}個ずつ！（余り ${rem}個）`);
+          setMessage(`${prefixMsg}宝石${card.value}個 → ${share}個ずつ（道に残り${rem}個）`);
           phase = "choosing";
         } else {
           if (drawnTraps[card.id]) {
@@ -1366,6 +1463,7 @@
             exploringTeams.forEach(t => {
               t.temp = 0;
               t.status = "busted";
+              t.choice = null;
             });
             setCardDisplay("trap-burst", card.icon, "アウト！", `${card.label}が2回目！`, true);
             setMessage(`💥 ぎゃー！${card.label}が2回目！残ったチームは宝石0個…`);
@@ -1373,7 +1471,7 @@
           } else {
             drawnTraps[card.id] = true;
             playWarnSound();
-            exploringTeams.forEach(t => t.choice = "go");
+            exploringTeams.forEach(t => t.choice = null);
             setCardDisplay("trap-warn", card.icon, "注意！", `${card.label}（あと1回でアウト）`, true);
             setMessage(`${prefixMsg}⚠ ${card.label}のワナ！同じワナに2回かかるとアウトだよ！`);
             phase = "choosing";
