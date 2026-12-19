@@ -6,7 +6,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>インカの黄金 チーム対抗チキンレース v1.7</title>
+  <title>インカの黄金 チーム対抗チキンレース v1.8</title>
   <style>
     :root {
       --bg: #1f1914;
@@ -27,6 +27,10 @@
       user-select: none;
     }
 
+    input[type="text"], input[type="number"], textarea {
+      user-select: text;
+    }
+
     body {
       margin: 0;
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
@@ -45,11 +49,13 @@
       padding: 10px 18px;
       background: rgba(0, 0, 0, 0.35);
       border-bottom: 2px solid rgba(245, 185, 66, 0.35);
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     header h1 {
       margin: 0;
-      font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+      font-size: clamp(1.05rem, 2.2vw, 1.5rem);
       color: var(--gold);
       letter-spacing: 0.03em;
     }
@@ -57,7 +63,8 @@
     .header-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -67,7 +74,7 @@
       padding: 4px 12px;
       border-radius: 999px;
       font-weight: bold;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .icon-btn {
@@ -76,16 +83,25 @@
       border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 8px;
       padding: 6px 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: bold;
       cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .icon-btn.danger {
+      border-color: rgba(230, 57, 70, 0.7);
+      color: #ffccd5;
     }
 
     .screen {
       display: none;
       flex: 1;
-      padding: 16px;
-      max-width: 1200px;
+      padding: 14px 16px 24px;
+      max-width: 1240px;
       width: 100%;
       margin: 0 auto;
     }
@@ -95,6 +111,25 @@
       flex-direction: column;
     }
 
+    /* 共通ボックス */
+    .panel-box {
+      background: var(--panel);
+      border: 2px solid rgba(245, 185, 66, 0.45);
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      margin: 10px auto;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-box h2 {
+      margin: 0 0 14px;
+      color: var(--gold);
+      text-align: center;
+      font-size: 1.5rem;
+    }
+
+    /* ホーム画面 */
     .home-box {
       background: var(--panel);
       border: 3px solid rgba(245, 185, 66, 0.5);
@@ -122,21 +157,39 @@
     .home-sub {
       font-size: 1.05rem;
       color: rgba(255, 248, 235, 0.85);
-      margin: 0 0 30px;
+      margin: 0 0 28px;
     }
 
     .home-buttons {
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-width: 360px;
+      max-width: 380px;
       margin: 0 auto;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 15px 18px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      background: linear-gradient(180deg, #ffd166, #e09f2d);
+      color: var(--text-dark);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #a36b11;
+    }
+
+    .start-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #a36b11;
     }
 
     .secondary-btn {
       width: 100%;
-      padding: 14px;
-      font-size: 1.2rem;
+      padding: 13px 16px;
+      font-size: 1.12rem;
       font-weight: bold;
       background: rgba(255, 255, 255, 0.12);
       color: var(--text-main);
@@ -149,23 +202,48 @@
       background: rgba(255, 255, 255, 0.2);
     }
 
-    .howto-box {
-      background: var(--panel);
-      border: 2px solid rgba(245, 185, 66, 0.45);
-      border-radius: 20px;
-      padding: 24px;
-      width: 100%;
-      margin: 12px auto;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    .howto-box h2 {
-      margin: 0 0 14px;
-      color: var(--gold);
+    /* アバター共通 */
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      background: linear-gradient(135deg, #5c4632, #3b2c1f);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      color: #fff8eb;
       text-align: center;
-      font-size: 1.6rem;
+      line-height: 1.1;
+      padding: 2px;
+      word-break: break-all;
     }
 
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar.lg {
+      width: 66px;
+      height: 66px;
+      font-size: 1.05rem;
+      border-width: 3px;
+    }
+
+    .avatar.sm {
+      width: 44px;
+      height: 44px;
+      font-size: 0.82rem;
+    }
+
+    /* 遊び方画面 */
     .howto-toggle {
       display: flex;
       justify-content: center;
@@ -192,7 +270,7 @@
     }
 
     .howto-section {
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       background: rgba(0, 0, 0, 0.24);
       padding: 16px;
       border-radius: 14px;
@@ -200,7 +278,7 @@
 
     .howto-section h3 {
       margin: 0 0 12px;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -237,39 +315,144 @@
       background: linear-gradient(160deg, #fff3bf, #ffe066);
       border: 3px solid var(--warn-color);
       color: var(--text-dark);
-      width: 82px;
     }
 
-    .mini-card .m-icon {
-      font-size: 1.8rem;
-      line-height: 1.1;
+    .mini-card .m-icon { font-size: 1.8rem; line-height: 1.1; }
+    .mini-card .m-val { font-size: 1.45rem; margin-top: 2px; }
+
+    /* 名簿管理画面 */
+    .roster-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .mini-card .m-val {
-      font-size: 1.45rem;
-      margin-top: 2px;
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
 
-    .setup-box {
-      background: var(--panel);
-      border: 2px solid rgba(245, 185, 66, 0.4);
-      border-radius: 18px;
-      padding: 24px;
-      max-width: 680px;
-      width: 100%;
-      margin: 24px auto;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    .setup-box h2 {
-      margin-top: 0;
+    .tool-btn {
+      background: rgba(245, 185, 66, 0.18);
       color: var(--gold);
-      text-align: center;
-      font-size: 1.5rem;
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
     }
 
+    .tool-btn:hover {
+      background: rgba(245, 185, 66, 0.32);
+    }
+
+    .tool-btn.safe {
+      background: rgba(42, 157, 143, 0.25);
+      border-color: #74c69d;
+      color: #b7e4c7;
+    }
+
+    .tool-btn.danger {
+      background: rgba(230, 57, 70, 0.2);
+      border-color: #ff6b6b;
+      color: #ffccd5;
+    }
+
+    .paste-drawer {
+      display: none;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px dashed rgba(245, 185, 66, 0.6);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .paste-drawer.open {
+      display: block;
+    }
+
+    .paste-drawer textarea {
+      width: 100%;
+      min-height: 92px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: #1a140f;
+      color: var(--text-main);
+      padding: 8px 10px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+
+    .roster-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .roster-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .roster-fields {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .roster-fields input[type="text"] {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      color: var(--text-main);
+      padding: 6px 8px;
+      font-size: 1rem;
+    }
+
+    .roster-card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .mini-btn.del {
+      border-color: rgba(230, 57, 70, 0.7);
+      color: #ffccd5;
+    }
+
+    /* 設定画面 */
     .setting-row {
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .setting-row label {
@@ -287,9 +470,9 @@
 
     .radio-group button {
       flex: 1;
-      min-width: 100px;
-      padding: 12px;
-      font-size: 1.05rem;
+      min-width: 110px;
+      padding: 11px;
+      font-size: 1rem;
       font-weight: bold;
       border-radius: 10px;
       border: 2px solid rgba(255, 255, 255, 0.2);
@@ -304,58 +487,146 @@
       border-color: #fff;
     }
 
-    .team-inputs {
+    .assign-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .assign-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .assign-card.absent {
+      opacity: 0.48;
+    }
+
+    .assign-top {
+      display: flex;
+      align-items: center;
       gap: 10px;
     }
 
-    .team-input-item {
+    .assign-name {
+      font-size: 1.05rem;
+      font-weight: bold;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-pick-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .team-pick-btn {
+      flex: 1;
+      min-width: 50px;
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .team-pick-btn.active {
+      border-color: #fff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.45);
+    }
+
+    /* チーム確認・順番決め画面 */
+    .order-teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .order-team-col {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 16px;
+      padding: 14px;
+      border-top: 6px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .order-team-col input[type="text"] {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 1.15rem;
+      font-weight: bold;
+      padding: 8px 10px;
+    }
+
+    .order-member-item {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: rgba(0, 0, 0, 0.25);
-      padding: 8px 10px;
-      border-radius: 10px;
-    }
-
-    .color-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .team-input-item input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid rgba(255, 255, 255, 0.3);
-      color: var(--text-main);
-      font-size: 1.05rem;
-      padding: 4px;
-      outline: none;
-    }
-
-    .start-btn {
-      width: 100%;
-      padding: 16px;
-      margin-top: 8px;
-      font-size: 1.35rem;
-      font-weight: bold;
-      background: linear-gradient(180deg, #ffd166, #e09f2d);
-      color: var(--text-dark);
-      border: none;
-      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 8px;
       cursor: pointer;
-      box-shadow: 0 6px 0 #a36b11;
     }
 
-    .start-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 3px 0 #a36b11;
+    .order-member-item.tapped {
+      border-color: var(--gold);
+      background: rgba(245, 185, 66, 0.16);
     }
 
+    .order-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--text-dark);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.95rem;
+    }
+
+    .order-num.unassigned {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .order-member-name {
+      flex: 1;
+      font-weight: bold;
+      font-size: 1rem;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .order-arrows {
+      display: flex;
+      gap: 4px;
+    }
+
+    /* ゲーム画面 */
     .status-strip {
       display: flex;
       flex-wrap: wrap;
@@ -365,7 +636,7 @@
       background: rgba(0, 0, 0, 0.3);
       padding: 10px 14px;
       border-radius: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .trap-status-wrap {
@@ -397,7 +668,7 @@
     }
 
     .pool-info {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: bold;
       color: #8ce99a;
       background: rgba(42, 157, 143, 0.16);
@@ -418,13 +689,13 @@
       justify-content: center;
       gap: 28px;
       flex-wrap: wrap;
-      margin: 14px 0 18px;
+      margin: 12px 0 14px;
     }
 
     .card-deck-stack {
       position: relative;
-      width: 248px;
-      height: 228px;
+      width: 232px;
+      height: 212px;
       perspective: 900px;
     }
 
@@ -438,19 +709,12 @@
       pointer-events: none;
     }
 
-    .stack-layer-3 {
-      transform: translate(10px, 10px) rotate(3deg);
-      opacity: 0.7;
-    }
-
-    .stack-layer-2 {
-      transform: translate(5px, 5px) rotate(1.5deg);
-      opacity: 0.85;
-    }
+    .stack-layer-3 { transform: translate(10px, 10px) rotate(3deg); opacity: 0.7; }
+    .stack-layer-2 { transform: translate(5px, 5px) rotate(1.5deg); opacity: 0.85; }
 
     .deck-count-tag {
       position: absolute;
-      top: -16px;
+      top: -15px;
       right: -18px;
       background: #1f1914;
       border: 2px solid var(--gold);
@@ -466,8 +730,8 @@
 
     .card-display {
       position: relative;
-      width: 248px;
-      height: 228px;
+      width: 232px;
+      height: 212px;
       background: var(--card-bg);
       color: var(--text-dark);
       border-radius: 20px;
@@ -533,21 +797,9 @@
       75% { transform: translateX(10px); }
     }
 
-    .card-icon {
-      font-size: 4.3rem;
-      line-height: 1.1;
-    }
-
-    .card-value {
-      font-size: 3rem;
-      font-weight: 900;
-      margin: 4px 0;
-    }
-
-    .card-label {
-      font-size: 1.15rem;
-      font-weight: bold;
-    }
+    .card-icon { font-size: 4rem; line-height: 1.1; }
+    .card-value { font-size: 2.8rem; font-weight: 900; margin: 4px 0; }
+    .card-label { font-size: 1.1rem; font-weight: bold; }
 
     .action-panel {
       display: flex;
@@ -556,7 +808,7 @@
       gap: 10px;
       min-width: 280px;
       flex: 1;
-      max-width: 520px;
+      max-width: 540px;
     }
 
     .message-box {
@@ -565,9 +817,9 @@
       border-left: 5px solid var(--gold);
       padding: 14px 16px;
       border-radius: 10px;
-      font-size: 1.18rem;
+      font-size: 1.16rem;
       font-weight: bold;
-      min-height: 66px;
+      min-height: 64px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -577,8 +829,8 @@
 
     .main-action-btn {
       width: 100%;
-      padding: 16px 20px;
-      font-size: 1.35rem;
+      padding: 15px 20px;
+      font-size: 1.32rem;
       font-weight: 900;
       border: none;
       border-radius: 14px;
@@ -601,9 +853,10 @@
       box-shadow: 0 6px 0 #1b6b61;
     }
 
+    /* チームパネル */
     .teams-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
       gap: 12px;
       margin-top: auto;
     }
@@ -634,7 +887,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 900;
     }
 
@@ -642,6 +895,48 @@
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    /* 代表者表示 */
+    .rep-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 7px 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .rep-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rep-label {
+      font-size: 0.75rem;
+      color: #ffd166;
+      font-weight: bold;
+    }
+
+    .rep-name {
+      font-size: 1.08rem;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .skip-btn {
+      font-size: 0.75rem;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
     }
 
     .team-scores {
@@ -662,18 +957,14 @@
 
     .return-preview {
       text-align: center;
-      font-size: 0.95rem;
+      font-size: 0.93rem;
       font-weight: bold;
       color: #ffd166;
       border-top: 1px dashed rgba(255, 255, 255, 0.18);
       padding-top: 4px;
     }
 
-    .score-num {
-      font-size: 1.35rem;
-      font-weight: 900;
-    }
-
+    .score-num { font-size: 1.3rem; font-weight: 900; }
     .score-safe { color: var(--gold); }
     .score-temp { color: #74c69d; }
 
@@ -685,7 +976,7 @@
 
     .choice-btn {
       padding: 12px 6px;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 900;
       border-radius: 12px;
       border: 3px solid transparent;
@@ -700,18 +991,9 @@
       gap: 2px;
     }
 
-    .choice-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .choice-btn.go {
-      background: var(--go-color);
-    }
-
-    .choice-btn.back {
-      background: var(--back-color);
-    }
+    .choice-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .choice-btn.go { background: var(--go-color); }
+    .choice-btn.back { background: var(--back-color); }
 
     .solo-bonus-tag {
       font-size: 0.78rem;
@@ -735,7 +1017,7 @@
       padding: 12px;
       border-radius: 10px;
       font-weight: 900;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       background: rgba(255, 255, 255, 0.1);
     }
 
@@ -778,6 +1060,7 @@
       font-weight: bold;
     }
 
+    /* 結果画面 */
     .result-box {
       background: var(--panel);
       border: 3px solid var(--gold);
@@ -789,11 +1072,7 @@
       text-align: center;
     }
 
-    .result-box h2 {
-      font-size: 2rem;
-      color: var(--gold);
-      margin-top: 0;
-    }
+    .result-box h2 { font-size: 2rem; color: var(--gold); margin-top: 0; }
 
     .ranking-list {
       display: flex;
@@ -809,20 +1088,39 @@
       padding: 14px 18px;
       border-radius: 14px;
       background: rgba(0, 0, 0, 0.35);
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 900;
     }
 
     .rank-row.first {
       background: linear-gradient(90deg, rgba(245, 185, 66, 0.35), rgba(245, 185, 66, 0.15));
       border: 2px solid var(--gold);
-      font-size: 1.5rem;
+      font-size: 1.45rem;
     }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 16, 12, 0.95);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
   <header>
-    <h1>インカの黄金 チーム対抗チキンレース v1.7</h1>
+    <h1>インカの黄金 チーム対抗チキンレース v1.8</h1>
     <div class="header-controls">
       <span id="round-badge" class="badge" style="display:none;">第 1 / 3 ラウンド</span>
       <button id="sound-btn" class="icon-btn" onclick="toggleSound()">🔊 音: ON</button>
@@ -831,6 +1129,7 @@
     </div>
   </header>
 
+  <!-- 1. ホーム画面 -->
   <section id="home-screen" class="screen active">
     <div class="home-box">
       <div class="home-icon">🏛️💎</div>
@@ -838,13 +1137,63 @@
       <p class="home-sub" id="home-sub">進むか、戻るか。みんなで宝石をねらえ！（全30枚のカード）</p>
       <div class="home-buttons">
         <button class="start-btn" onclick="goSetup()">▶ スタート</button>
+        <button class="secondary-btn" onclick="goRoster()">👥 出場者登録（名簿）<span id="home-roster-count"></span></button>
         <button class="secondary-btn" onclick="goHowTo()">🃏 遊び方（全カード一覧）</button>
       </div>
     </div>
   </section>
 
+  <!-- 2. 出場者登録（名簿マスタ）画面 -->
+  <section id="roster-screen" class="screen">
+    <div class="panel-box">
+      <h2>👥 出場者登録（名簿マスタ）</h2>
+      <p style="text-align:center; margin:-6px 0 14px; font-size:0.95rem; color:rgba(255,248,235,0.85);">
+        登録したメンバーはこの端末に自動保存されます。別端末へ移すときは「JSON書き出し／読み込み」を使ってください。
+      </p>
+
+      <div class="roster-toolbar">
+        <div class="toolbar-group">
+          <button class="tool-btn safe" onclick="addRosterMember()">＋ 1人追加</button>
+          <button class="tool-btn" onclick="triggerBulkPhotos()">📷 写真まとめて登録</button>
+          <button class="tool-btn" onclick="togglePasteDrawer()">📋 名前コピペ登録</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="tool-btn" onclick="exportRosterJSON()">💾 JSON書き出し</button>
+          <button class="tool-btn" onclick="triggerImportJSON()">📂 JSON読み込み</button>
+          <button class="tool-btn danger" onclick="clearAllRoster()">🗑 全削除</button>
+        </div>
+      </div>
+
+      <!-- 隠しinput -->
+      <input type="file" id="bulk-photo-input" accept="image/*" multiple style="display:none;" onchange="handleBulkPhotos(event)">
+      <input type="file" id="single-photo-input" accept="image/*" style="display:none;" onchange="handleSinglePhoto(event)">
+      <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;" onchange="handleImportJSON(event)">
+
+      <!-- コピペ一括入力エリア -->
+      <div id="paste-drawer" class="paste-drawer">
+        <div style="font-size:0.9rem; margin-bottom:6px; color:#ffd166; font-weight:bold;">
+          1行に1人ずつ名前を貼り付けて「名簿に追加」を押してください。
+        </div>
+        <textarea id="paste-textarea" placeholder="たろう&#10;はなこ&#10;けんた"></textarea>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="mini-btn" onclick="togglePasteDrawer()">閉じる</button>
+          <button class="tool-btn safe" onclick="addFromPaste()">名簿に追加</button>
+        </div>
+      </div>
+
+      <div id="roster-count-label" style="font-weight:bold; margin-bottom:8px; color:var(--gold);">登録人数：0人</div>
+      <div id="roster-list" class="roster-list"></div>
+
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+        <button class="secondary-btn" style="max-width:240px;" onclick="goHome()">🏠 ホームへ</button>
+        <button class="start-btn" style="max-width:260px;" onclick="goSetup()">▶ スタート（設定へ）</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 遊び方・全カード一覧画面 -->
   <section id="howto-screen" class="screen">
-    <div class="howto-box">
+    <div class="panel-box">
       <h2 id="howto-title">🃏 山札の全カード一覧（合計 30枚）</h2>
       <div class="howto-toggle" id="howto-trap-toggle">
         <button type="button" onclick="setTrapCount(2)">ワナ各2枚（計25枚・やさしい）</button>
@@ -869,14 +1218,15 @@
 
       <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
         <button class="secondary-btn" style="max-width:240px;" onclick="goHome()">🏠 ホームにもどる</button>
-        <button class="start-btn" style="max-width:240px; margin-top:0;" onclick="goSetup()">▶ スタート（設定へ）</button>
+        <button class="start-btn" style="max-width:240px;" onclick="goSetup()">▶ スタート（設定へ）</button>
       </div>
     </div>
   </section>
 
+  <!-- 4. ゲーム設定（1段階目：ルール＋参加者・チーム選択） -->
   <section id="setup-screen" class="screen">
-    <div class="setup-box">
-      <h2>ゲーム設定</h2>
+    <div class="panel-box">
+      <h2>⚙ ゲーム設定（メンバー＆ルール）</h2>
 
       <div class="setting-row">
         <label>チーム数</label>
@@ -904,18 +1254,41 @@
       </div>
 
       <div class="setting-row">
-        <label>チーム名</label>
-        <div class="team-inputs" id="team-inputs"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <label style="margin:0;">今日参加する人 ＆ チーム割り当て</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="tool-btn safe" onclick="autoDistributeTeams()">🔀 均等に自動振り分け</button>
+            <button class="tool-btn" onclick="setAllAbsent()">全員お休み</button>
+            <button class="tool-btn" onclick="goRoster()">👥 名簿を編集</button>
+          </div>
+        </div>
+        <div id="assign-area"></div>
       </div>
 
       <p style="text-align:center; color:#ffd166; font-weight:bold; margin:8px 0 12px;">
         ⚠ ルール：同じワナに 2回 かかるとアウト（宝石0個）！
       </p>
 
-      <button class="start-btn" onclick="startGame()">冒険スタート！</button>
+      <button class="start-btn" onclick="goOrderScreen()">決定 → チーム名・順番決めへ</button>
     </div>
   </section>
 
+  <!-- 5. チーム確認・順番決め（2段階目） -->
+  <section id="order-screen" class="screen">
+    <div class="panel-box">
+      <h2>🏃 チーム名 ＆ 出場する順番を決めよう</h2>
+      <p style="text-align:center; margin:-6px 0 14px; font-size:0.95rem; color:rgba(255,248,235,0.85);">
+        メンバーを<strong>タップした順（1 → 2 → 3）</strong>か、<strong>↑↓ボタン</strong>で順番を入れ替えられます。
+      </p>
+      <div id="order-teams-grid" class="order-teams-grid"></div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="secondary-btn" style="max-width:240px;" onclick="goSetup()">← 設定にもどる</button>
+        <button class="start-btn" style="max-width:300px;" onclick="startGame()">冒険スタート！</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ゲーム画面 -->
   <section id="game-screen" class="screen">
     <div class="status-strip">
       <div class="trap-status-wrap">
@@ -955,6 +1328,7 @@
     </div>
   </section>
 
+  <!-- 7. 結果画面 -->
   <section id="result-screen" class="screen">
     <div class="result-box">
       <h2>🏆 結果発表！</h2>
@@ -964,7 +1338,11 @@
     </div>
   </section>
 
+  <div id="toast" class="toast"></div>
+
   <script>
+    const STORAGE_KEY = "inka_gold_roster_v1";
+
     const DEFAULT_TEAMS = [
       { name: "あかチーム", color: "#e63946" },
       { name: "あおチーム", color: "#2176ff" },
@@ -982,6 +1360,20 @@
 
     const TREASURE_VALUES = [1, 2, 3, 4, 5, 5, 7, 7, 9, 11, 11, 13, 14, 15, 17];
 
+    // 名簿データ [{ id, name, photo }]
+    let roster = [];
+    // 各メンバーの割り当て { [memberId]: teamIndex | null }
+    let assignments = {};
+    // 確認画面のチーム名
+    let teamNames = DEFAULT_TEAMS.map(t => t.name);
+    // 確認画面のチームメンバー順 [[memberObj, ...], ...]
+    let orderedTeams = [];
+    // タップ順指定モード用 { [teamIndex]: [memberId, ...] }
+    let tapSelections = {};
+    // 個別写真変更のターゲットID
+    let photoTargetId = null;
+
+    // ゲーム設定・状態
     let teamCount = 3;
     let totalRounds = 3;
     let trapsPerType = 3;
@@ -994,6 +1386,7 @@
     let phase = "firstDraw";
     let soundOn = true;
 
+    // Web Audio API
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
@@ -1059,6 +1452,107 @@
       document.getElementById("sound-btn").textContent = soundOn ? "🔊 音: ON" : "🔇 音: OFF";
     }
 
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // ストレージ保存・読込
+    function loadRoster() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) roster = parsed;
+        }
+      } catch (e) {
+        console.warn("Failed to load roster", e);
+      }
+      updateHomeRosterCount();
+    }
+
+    function saveRoster() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(roster));
+      } catch (e) {
+        showToast("保存容量がいっぱいです。写真を減らしてください");
+      }
+      updateHomeRosterCount();
+    }
+
+    function updateHomeRosterCount() {
+      const span = document.getElementById("home-roster-count");
+      if (span) {
+        span.textContent = roster.length > 0 ? `（${roster.length}人登録済み）` : "";
+      }
+    }
+
+    function genId() {
+      return "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function displayName(member, fallbackIdx = 0) {
+      const n = (member && member.name) ? member.name.trim() : "";
+      return n || `P${fallbackIdx + 1}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderAvatarHtml(member, fallbackIdx = 0, sizeClass = "") {
+      const label = displayName(member, fallbackIdx);
+      if (member && member.photo) {
+        return `<div class="avatar ${sizeClass}"><img src="${member.photo}" alt="${escapeHtml(label)}"></div>`;
+      }
+      const shortLabel = label.length > 4 ? label.slice(0, 4) : label;
+      return `<div class="avatar ${sizeClass}">${escapeHtml(shortLabel)}</div>`;
+    }
+
+    // 画像リサイズ（軽量化してlocalStorageに収める）
+    function resizeImageFile(file, maxSize = 180, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let w = img.width;
+            let h = img.height;
+            if (w > h) {
+              if (w > maxSize) {
+                h = Math.round(h * (maxSize / w));
+                w = maxSize;
+              }
+            } else {
+              if (h > maxSize) {
+                w = Math.round(w * (maxSize / h));
+                h = maxSize;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 画面遷移
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
@@ -1068,7 +1562,16 @@
       document.getElementById("round-badge").style.display = "none";
       document.getElementById("reset-btn").style.display = "none";
       document.getElementById("home-btn").style.display = "none";
+      updateHomeRosterCount();
       showScreen("home-screen");
+    }
+
+    function goRoster() {
+      document.getElementById("round-badge").style.display = "none";
+      document.getElementById("reset-btn").style.display = "none";
+      document.getElementById("home-btn").style.display = "inline-block";
+      renderRosterList();
+      showScreen("roster-screen");
     }
 
     function goHowTo() {
@@ -1083,9 +1586,204 @@
       document.getElementById("round-badge").style.display = "none";
       document.getElementById("reset-btn").style.display = "none";
       document.getElementById("home-btn").style.display = "inline-block";
+      // まだ未割り当ての新規メンバーだけ均等割り当てを初期化
+      roster.forEach((m, i) => {
+        if (!(m.id in assignments)) {
+          assignments[m.id] = i % teamCount;
+        } else if (assignments[m.id] !== null && assignments[m.id] >= teamCount) {
+          assignments[m.id] = i % teamCount;
+        }
+      });
+      renderAssignArea();
       showScreen("setup-screen");
     }
 
+    // --- 名簿管理機能 ---
+    function renderRosterList() {
+      const label = document.getElementById("roster-count-label");
+      label.textContent = `登録人数：${roster.length}人`;
+      const container = document.getElementById("roster-list");
+      if (roster.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column:1/-1; text-align:center; padding:26px; background:rgba(0,0,0,0.2); border-radius:14px; color:rgba(255,248,235,0.75);">
+            まだメンバーが登録されていません。<br>
+            「＋ 1人追加」「📷 写真まとめて登録」「📋 名前コピペ登録」「📂 JSON読み込み」から追加できます。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = roster.map((m, idx) => `
+        <div class="roster-card">
+          ${renderAvatarHtml(m, idx)}
+          <div class="roster-fields">
+            <input type="text" value="${escapeHtml(m.name)}" placeholder="P${idx + 1}（未入力OK）" maxlength="16"
+              onchange="updateMemberName('${m.id}', this.value)">
+            <div class="roster-card-actions">
+              <button class="mini-btn" onclick="triggerSinglePhoto('${m.id}')">📷 写真</button>
+              ${m.photo ? `<button class="mini-btn" onclick="clearMemberPhoto('${m.id}')">写真解除</button>` : ""}
+              <button class="mini-btn del" onclick="deleteRosterMember('${m.id}')">削除</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addRosterMember() {
+      roster.push({ id: genId(), name: "", photo: "" });
+      saveRoster();
+      renderRosterList();
+    }
+
+    function updateMemberName(id, val) {
+      const m = roster.find(x => x.id === id);
+      if (!m) return;
+      m.name = val.trim();
+      saveRoster();
+      renderRosterList();
+    }
+
+    function triggerSinglePhoto(id) {
+      photoTargetId = id;
+      const inp = document.getElementById("single-photo-input");
+      inp.value = "";
+      inp.click();
+    }
+
+    async function handleSinglePhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || !photoTargetId) return;
+      const m = roster.find(x => x.id === photoTargetId);
+      if (!m) return;
+      try {
+        m.photo = await resizeImageFile(file);
+        saveRoster();
+        renderRosterList();
+        showToast("写真を設定しました");
+      } catch (e) {
+        showToast("写真の読み込みに失敗しました");
+      }
+      photoTargetId = null;
+    }
+
+    function clearMemberPhoto(id) {
+      const m = roster.find(x => x.id === id);
+      if (!m) return;
+      m.photo = "";
+      saveRoster();
+      renderRosterList();
+    }
+
+    function deleteRosterMember(id) {
+      roster = roster.filter(x => x.id !== id);
+      delete assignments[id];
+      saveRoster();
+      renderRosterList();
+    }
+
+    function clearAllRoster() {
+      if (roster.length === 0) return;
+      if (!confirm("登録した名簿をすべて削除しますか？")) return;
+      roster = [];
+      assignments = {};
+      saveRoster();
+      renderRosterList();
+      showToast("名簿をすべて削除しました");
+    }
+
+    function triggerBulkPhotos() {
+      const inp = document.getElementById("bulk-photo-input");
+      inp.value = "";
+      inp.click();
+    }
+
+    async function handleBulkPhotos(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      let added = 0;
+      for (const file of files) {
+        try {
+          const photo = await resizeImageFile(file);
+          const baseName = file.name.replace(/\.[^/.]+$/, "").trim();
+          roster.push({ id: genId(), name: baseName, photo });
+          added++;
+        } catch (e) {
+          console.warn("Skip file", file.name, e);
+        }
+      }
+      saveRoster();
+      renderRosterList();
+      showToast(`${added}人分の写真をまとめて登録しました`);
+    }
+
+    function togglePasteDrawer() {
+      document.getElementById("paste-drawer").classList.toggle("open");
+    }
+
+    function addFromPaste() {
+      const ta = document.getElementById("paste-textarea");
+      const lines = ta.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length === 0) return;
+      lines.forEach(line => {
+        roster.push({ id: genId(), name: line.slice(0, 16), photo: "" });
+      });
+      ta.value = "";
+      saveRoster();
+      renderRosterList();
+      document.getElementById("paste-drawer").classList.remove("open");
+      showToast(`${lines.length}人を追加しました`);
+    }
+
+    function exportRosterJSON() {
+      if (roster.length === 0) {
+        showToast("書き出すメンバーがいません");
+        return;
+      }
+      const data = { version: 1, exportedAt: new Date().toISOString(), roster };
+      const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "inka_gold_members.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("名簿ファイル（JSON）を書き出しました");
+    }
+
+    function triggerImportJSON() {
+      const inp = document.getElementById("import-json-input");
+      inp.value = "";
+      inp.click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.roster) ? parsed.roster : null);
+          if (!list) throw new Error("Invalid format");
+          roster = list.map(m => ({
+            id: m.id || genId(),
+            name: m.name || "",
+            photo: m.photo || ""
+          }));
+          assignments = {};
+          saveRoster();
+          renderRosterList();
+          showToast(`${roster.length}人分の名簿を読み込みました`);
+        } catch (e) {
+          showToast("JSONファイルの読み込みに失敗しました");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // --- 遊び方画面 ---
     function renderCardPreview() {
       const gemCount = TREASURE_VALUES.length;
       const trapCountTotal = TRAPS.length * trapsPerType;
@@ -1125,29 +1823,19 @@
       trapsEl.innerHTML = trapCardsHtml;
     }
 
-    function renderTeamInputs() {
-      const container = document.getElementById("team-inputs");
-      const currentValues = [];
-      container.querySelectorAll("input").forEach(inp => currentValues.push(inp.value));
-      container.innerHTML = "";
-      for (let i = 0; i < teamCount; i++) {
-        const div = document.createElement("div");
-        div.className = "team-input-item";
-        const val = currentValues[i] || DEFAULT_TEAMS[i].name;
-        div.innerHTML = `
-          <span class="color-dot" style="background:${DEFAULT_TEAMS[i].color}"></span>
-          <input type="text" id="team-name-${i}" value="${val}" maxlength="10">
-        `;
-        container.appendChild(div);
-      }
-    }
-
+    // --- 設定画面 ---
     function setTeamCount(count) {
       teamCount = count;
       document.querySelectorAll("#team-count-group button").forEach((btn, idx) => {
         btn.classList.toggle("selected", idx + 2 === count);
       });
-      renderTeamInputs();
+      // はみ出したチーム割り当てを調整
+      roster.forEach((m, i) => {
+        if (assignments[m.id] !== null && assignments[m.id] >= teamCount) {
+          assignments[m.id] = i % teamCount;
+        }
+      });
+      renderAssignArea();
     }
 
     function setRoundCount(rounds) {
@@ -1168,6 +1856,185 @@
       renderCardPreview();
     }
 
+    function setMemberAssignment(memberId, teamIdx) {
+      assignments[memberId] = teamIdx;
+      renderAssignArea();
+    }
+
+    function autoDistributeTeams() {
+      if (roster.length === 0) return;
+      roster.forEach((m, i) => {
+        assignments[m.id] = i % teamCount;
+      });
+      renderAssignArea();
+      showToast("全員を均等に振り分けました");
+    }
+
+    function setAllAbsent() {
+      roster.forEach(m => {
+        assignments[m.id] = null;
+      });
+      renderAssignArea();
+    }
+
+    function renderAssignArea() {
+      const area = document.getElementById("assign-area");
+      if (roster.length === 0) {
+        area.innerHTML = `
+          <div style="text-align:center; padding:20px; background:rgba(0,0,0,0.22); border-radius:14px;">
+            名簿がまだ空です。このまま進むと、チーム名だけの通常モード（代表者なし）で遊べます。<br>
+            顔写真や順番を使いたい場合は、上の「👥 名簿を編集」から登録してください。
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHtml = roster.map((m, idx) => {
+        const cur = assignments[m.id];
+        const isAbsent = cur === null || cur === undefined;
+        let buttonsHtml = "";
+        for (let t = 0; t < teamCount; t++) {
+          const active = cur === t;
+          const bgStyle = active ? `background:${DEFAULT_TEAMS[t].color};` : "";
+          buttonsHtml += `
+            <button class="team-pick-btn ${active ? "active" : ""}" style="${bgStyle}"
+              onclick="setMemberAssignment('${m.id}', ${t})">${DEFAULT_TEAMS[t].name.replace("チーム", "")}</button>
+          `;
+        }
+        buttonsHtml += `
+          <button class="team-pick-btn ${isAbsent ? "active" : ""}"
+            style="${isAbsent ? "background:#555;" : ""}"
+            onclick="setMemberAssignment('${m.id}', null)">休み</button>
+        `;
+
+        return `
+          <div class="assign-card ${isAbsent ? "absent" : ""}">
+            <div class="assign-top">
+              ${renderAvatarHtml(m, idx, "sm")}
+              <div class="assign-name">${escapeHtml(displayName(m, idx))}</div>
+            </div>
+            <div class="team-pick-row">${buttonsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      area.innerHTML = `<div class="assign-list">${cardsHtml}</div>`;
+    }
+
+    // --- チーム確認・順番決め画面 ---
+    function goOrderScreen() {
+      orderedTeams = [];
+      tapSelections = {};
+      for (let t = 0; t < teamCount; t++) {
+        orderedTeams.push([]);
+        tapSelections[t] = [];
+      }
+
+      if (roster.length > 0) {
+        let totalAssigned = 0;
+        roster.forEach((m, idx) => {
+          const teamIdx = assignments[m.id];
+          if (teamIdx !== null && teamIdx !== undefined && teamIdx >= 0 && teamIdx < teamCount) {
+            orderedTeams[teamIdx].push({
+              id: m.id,
+              name: displayName(m, idx),
+              photo: m.photo || ""
+            });
+            totalAssigned++;
+          }
+        });
+        if (totalAssigned === 0) {
+          showToast("参加するメンバーが選ばれていません（チームのみで進みます）");
+        }
+      }
+
+      renderOrderScreen();
+      showScreen("order-screen");
+    }
+
+    function updateOrderTeamName(teamIdx, val) {
+      teamNames[teamIdx] = val;
+    }
+
+    function moveMember(teamIdx, pos, delta) {
+      const list = orderedTeams[teamIdx];
+      const next = pos + delta;
+      if (next < 0 || next >= list.length) return;
+      [list[pos], list[next]] = [list[next], list[pos]];
+      tapSelections[teamIdx] = [];
+      renderOrderScreen();
+    }
+
+    function tapOrderMember(teamIdx, memberId) {
+      const list = orderedTeams[teamIdx];
+      let sel = tapSelections[teamIdx];
+      const existing = sel.indexOf(memberId);
+      if (existing !== -1) {
+        sel.splice(existing, 1);
+      } else {
+        sel.push(memberId);
+      }
+      // 全員タップしたらその順に確定
+      if (sel.length === list.length) {
+        orderedTeams[teamIdx] = sel.map(id => list.find(m => m.id === id));
+        tapSelections[teamIdx] = [];
+        playTone(660, 0.1, "sine", 0, 0.1);
+      } else {
+        playTone(440, 0.06, "sine", 0, 0.07);
+      }
+      renderOrderScreen();
+    }
+
+    function resetTapOrder(teamIdx) {
+      tapSelections[teamIdx] = [];
+      renderOrderScreen();
+    }
+
+    function renderOrderScreen() {
+      const grid = document.getElementById("order-teams-grid");
+      let html = "";
+      for (let t = 0; t < teamCount; t++) {
+        const color = DEFAULT_TEAMS[t].color;
+        const nameVal = teamNames[t] || DEFAULT_TEAMS[t].name;
+        const members = orderedTeams[t];
+        const sel = tapSelections[t] || [];
+
+        let membersHtml = "";
+        if (members.length === 0) {
+          membersHtml = `<div style="text-align:center; padding:12px; opacity:0.65; font-size:0.9rem;">メンバーなし（チームのみ）</div>`;
+        } else {
+          membersHtml = members.map((m, pos) => {
+            const tapIdx = sel.indexOf(m.id);
+            const showTapMode = sel.length > 0;
+            const numText = showTapMode ? (tapIdx !== -1 ? (tapIdx + 1) : "・") : (pos + 1);
+            const numClass = showTapMode && tapIdx === -1 ? "order-num unassigned" : "order-num";
+            return `
+              <div class="order-member-item ${tapIdx !== -1 ? "tapped" : ""}" onclick="tapOrderMember(${t}, '${m.id}')">
+                <div class="${numClass}">${numText}</div>
+                ${renderAvatarHtml(m, pos, "sm")}
+                <div class="order-member-name">${escapeHtml(m.name)}</div>
+                <div class="order-arrows" onclick="event.stopPropagation()">
+                  <button class="mini-btn" onclick="moveMember(${t}, ${pos}, -1)">↑</button>
+                  <button class="mini-btn" onclick="moveMember(${t}, ${pos}, 1)">↓</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        html += `
+          <div class="order-team-col" style="border-top-color:${color};">
+            <input type="text" value="${escapeHtml(nameVal)}" maxlength="12"
+              onchange="updateOrderTeamName(${t}, this.value)" placeholder="${DEFAULT_TEAMS[t].name}">
+            ${sel.length > 0 ? `<button class="mini-btn" onclick="resetTapOrder(${t})">タップ順をキャンセル</button>` : ""}
+            ${membersHtml}
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    // --- ゲーム本体 ---
     function buildDeck() {
       const cards = [];
       TREASURE_VALUES.forEach(v => {
@@ -1189,11 +2056,14 @@
       getAudioCtx();
       teams = [];
       for (let i = 0; i < teamCount; i++) {
-        const inp = document.getElementById(`team-name-${i}`);
+        const customName = (teamNames[i] && teamNames[i].trim()) ? teamNames[i].trim() : DEFAULT_TEAMS[i].name;
+        const members = (orderedTeams[i] && orderedTeams[i].length > 0) ? [...orderedTeams[i]] : [];
         teams.push({
           id: i,
-          name: (inp && inp.value.trim()) ? inp.value.trim() : DEFAULT_TEAMS[i].name,
+          name: customName,
           color: DEFAULT_TEAMS[i].color,
+          members,
+          repIdx: 0,
           safe: 0,
           temp: 0,
           status: "exploring",
@@ -1279,6 +2149,14 @@
       bar.scrollLeft = bar.scrollWidth;
     }
 
+    function skipRep(teamId) {
+      const t = teams[teamId];
+      if (!t || t.members.length <= 1) return;
+      t.repIdx = (t.repIdx + 1) % t.members.length;
+      playTone(480, 0.06, "sine", 0, 0.07);
+      renderTeams();
+    }
+
     function selectChoice(teamId, choice) {
       if (phase !== "choosing") return;
       const t = teams[teamId];
@@ -1295,6 +2173,21 @@
 
       grid.innerHTML = teams.map(t => {
         const cardClass = t.status === "returned" ? "returned" : (t.status === "busted" ? "busted" : "");
+        let repHtml = "";
+        if (t.members && t.members.length > 0 && t.status === "exploring") {
+          const rep = t.members[t.repIdx % t.members.length];
+          repHtml = `
+            <div class="rep-box">
+              ${renderAvatarHtml(rep, t.repIdx, "sm")}
+              <div class="rep-info">
+                <div class="rep-label">今回の代表（${(t.repIdx % t.members.length) + 1}/${t.members.length}）</div>
+                <div class="rep-name">${escapeHtml(rep.name)}</div>
+              </div>
+              ${t.members.length > 1 ? `<button class="skip-btn" onclick="skipRep(${t.id})">⏭ 次へ</button>` : ""}
+            </div>
+          `;
+        }
+
         let actionHtml = "";
         let previewHtml = "";
         let bonusIfReturn = 0;
@@ -1330,9 +2223,10 @@
             <div class="team-header">
               <span class="team-name-wrap">
                 <span class="color-dot" style="background:${t.color};"></span>
-                ${t.name}
+                ${escapeHtml(t.name)}
               </span>
             </div>
+            ${repHtml}
             <div class="team-scores">
               <div class="team-score-row">
                 <div>倉庫 <span class="score-num score-safe">${t.safe}</span></div>
@@ -1388,6 +2282,14 @@
       }
     }
 
+    function advanceRepsForContinuingTeams() {
+      teams.forEach(t => {
+        if (t.status === "exploring" && t.members && t.members.length > 1) {
+          t.repIdx = (t.repIdx + 1) % t.members.length;
+        }
+      });
+    }
+
     function resolveChoicesAndDraw() {
       const returningTeams = teams.filter(t => t.status === "exploring" && t.choice === "back");
       let bonusPerTeam = 0;
@@ -1400,6 +2302,9 @@
           t.safe += t.temp + bonusPerTeam;
           t.temp = 0;
           t.status = "returned";
+          if (t.members && t.members.length > 1) {
+            t.repIdx = (t.repIdx + 1) % t.members.length;
+          }
         });
       }
 
@@ -1417,6 +2322,9 @@
         updateMainButton();
         return;
       }
+
+      // 次のターンへ進むチームの代表者を自動で交代
+      advanceRepsForContinuingTeams();
 
       renderStatus();
       renderTeams();
@@ -1494,7 +2402,7 @@
         const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : "4️⃣";
         return `
           <div class="rank-row ${idx === 0 ? "first" : ""}">
-            <span>${medal} <span class="color-dot" style="display:inline-block;vertical-align:middle;background:${t.color};margin:0 6px;"></span>${t.name}</span>
+            <span>${medal} <span class="color-dot" style="display:inline-block;vertical-align:middle;background:${t.color};margin:0 6px;"></span>${escapeHtml(t.name)}</span>
             <span style="color:var(--gold);">💎 ${t.safe} 個</span>
           </div>
         `;
@@ -1502,7 +2410,8 @@
       showScreen("result-screen");
     }
 
-    renderTeamInputs();
+    // 初期化
+    loadRoster();
     renderCardPreview();
   </script>
 </body>
