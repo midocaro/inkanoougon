@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>インカの黄金 チーム対抗チキンレース v1.0</title>
+  <title>インカの黄金 チーム対抗チキンレース v1.1</title>
   <style>
     :root {
       --bg: #1f1914;
@@ -214,6 +214,18 @@
       margin-bottom: 12px;
     }
 
+    .trap-status-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trap-rule-badge {
+      font-size: 0.9rem;
+      color: #ffd166;
+      font-weight: bold;
+    }
+
     .trap-alert-list {
       display: flex;
       align-items: center;
@@ -231,24 +243,76 @@
     }
 
     .pool-info {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: bold;
       color: #8ce99a;
+      background: rgba(42, 157, 143, 0.16);
+      border: 1px solid rgba(140, 233, 154, 0.45);
+      padding: 6px 12px;
+      border-radius: 10px;
     }
 
-    /* 中央カードエリア */
+    .pool-info .pool-num {
+      font-size: 1.3rem;
+      color: #fff;
+      margin-left: 4px;
+    }
+
+    /* 中央カードエリア（重なり・めくり演出） */
     .stage-area {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 20px;
+      gap: 28px;
       flex-wrap: wrap;
-      margin: 6px 0 14px;
+      margin: 10px 0 18px;
+    }
+
+    .card-deck-stack {
+      position: relative;
+      width: 248px;
+      height: 228px;
+      perspective: 900px;
+    }
+
+    .stack-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: #473628;
+      border: 4px solid #8a6830;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .stack-layer-3 {
+      transform: translate(10px, 10px) rotate(3deg);
+      opacity: 0.7;
+    }
+
+    .stack-layer-2 {
+      transform: translate(5px, 5px) rotate(1.5deg);
+      opacity: 0.85;
+    }
+
+    .deck-count-tag {
+      position: absolute;
+      top: -12px;
+      right: -10px;
+      background: #1f1914;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 999px;
+      z-index: 10;
     }
 
     .card-display {
-      width: 240px;
-      height: 220px;
+      position: relative;
+      width: 248px;
+      height: 228px;
       background: var(--card-bg);
       color: var(--text-dark);
       border-radius: 20px;
@@ -260,7 +324,8 @@
       text-align: center;
       padding: 12px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
-      transition: transform 0.2s;
+      transform-style: preserve-3d;
+      z-index: 2;
     }
 
     .card-display.treasure {
@@ -282,9 +347,24 @@
 
     .card-display.suspense {
       animation: wobble 0.22s infinite alternate;
-      background: #493829;
+      background: repeating-linear-gradient(
+        45deg,
+        #493829,
+        #493829 12px,
+        #3b2d21 12px,
+        #3b2d21 24px
+      );
       color: var(--gold);
       border-color: var(--gold);
+    }
+
+    .card-display.flip-in {
+      animation: flipReveal 0.42s ease-out;
+    }
+
+    @keyframes flipReveal {
+      0% { transform: rotateY(90deg) scale(0.92); opacity: 0.6; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
     }
 
     @keyframes wobble {
@@ -299,12 +379,12 @@
     }
 
     .card-icon {
-      font-size: 4rem;
+      font-size: 4.3rem;
       line-height: 1.1;
     }
 
     .card-value {
-      font-size: 2.6rem;
+      font-size: 3rem;
       font-weight: 900;
       margin: 4px 0;
     }
@@ -321,22 +401,23 @@
       gap: 10px;
       min-width: 280px;
       flex: 1;
-      max-width: 480px;
+      max-width: 520px;
     }
 
     .message-box {
       width: 100%;
       background: rgba(0, 0, 0, 0.35);
       border-left: 5px solid var(--gold);
-      padding: 12px 16px;
+      padding: 14px 16px;
       border-radius: 10px;
-      font-size: 1.15rem;
+      font-size: 1.18rem;
       font-weight: bold;
-      min-height: 60px;
+      min-height: 66px;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
+      line-height: 1.45;
     }
 
     .main-action-btn {
@@ -535,7 +616,7 @@
 </head>
 <body>
   <header>
-    <h1>インカの黄金 チーム対抗チキンレース v1.0</h1>
+    <h1>インカの黄金 チーム対抗チキンレース v1.1</h1>
     <div class="header-controls">
       <span id="round-badge" class="badge" style="display:none;">第 1 / 3 ラウンド</span>
       <button id="sound-btn" class="icon-btn" onclick="toggleSound()">🔊 音: ON</button>
@@ -570,6 +651,10 @@
         <div class="team-inputs" id="team-inputs"></div>
       </div>
 
+      <p style="text-align:center; color:#ffd166; font-weight:bold; margin:8px 0 0;">
+        ⚠ ルール：同じワナに 2回 かかるとアウト（宝石0個）！
+      </p>
+
       <button class="start-btn" onclick="startGame()">冒険スタート！</button>
     </div>
   </section>
@@ -577,16 +662,24 @@
   <!-- ゲーム画面 -->
   <section id="game-screen" class="screen">
     <div class="status-strip">
-      <div class="trap-alert-list" id="trap-alert-list">
-        <span>⚠ 出ているワナ：なし</span>
+      <div class="trap-status-wrap">
+        <div class="trap-rule-badge">⚠ 同じワナに 2回 かかるとアウト！</div>
+        <div class="trap-alert-list" id="trap-alert-list">
+          <span>出ているワナ：なし</span>
+        </div>
       </div>
-      <div class="pool-info" id="pool-info">💎 遺跡の余り宝石: 0</div>
+      <div class="pool-info" id="pool-info">💎 あまった宝石の合計（最後の人がまとめてもらえるよ）: <span class="pool-num">0</span></div>
     </div>
 
     <div class="stage-area">
-      <div id="card-display" class="card-display">
-        <div class="card-icon">🏛️</div>
-        <div class="card-label">カードをめくって<br>冒険スタート！</div>
+      <div class="card-deck-stack">
+        <div class="stack-layer stack-layer-3"></div>
+        <div class="stack-layer stack-layer-2"></div>
+        <span id="deck-count-tag" class="deck-count-tag">残り 30枚</span>
+        <div id="card-display" class="card-display">
+          <div class="card-icon">🏛️</div>
+          <div class="card-label">カードをめくって<br>冒険スタート！</div>
+        </div>
       </div>
 
       <div class="action-panel">
@@ -816,13 +909,17 @@
       renderHistory();
     }
 
-    function setCardDisplay(style, icon, value, label) {
+    function setCardDisplay(style, icon, value, label = "", animateFlip = false) {
       const el = document.getElementById("card-display");
       el.className = "card-display" + (style !== "default" ? " " + style : "");
+      if (animateFlip) {
+        void el.offsetWidth;
+        el.classList.add("flip-in");
+      }
       el.innerHTML = `
         <div class="card-icon">${icon}</div>
         ${value !== "" ? `<div class="card-value">${value}</div>` : ""}
-        <div class="card-label">${label.replace(/\n/g, "<br>")}</div>
+        ${label !== "" ? `<div class="card-label">${label.replace(/\n/g, "<br>")}</div>` : ""}
       `;
     }
 
@@ -834,14 +931,16 @@
       const trapDiv = document.getElementById("trap-alert-list");
       const keys = Object.keys(drawnTraps);
       if (keys.length === 0) {
-        trapDiv.innerHTML = "<span>⚠ 出ているワナ：なし</span>";
+        trapDiv.innerHTML = "<span>出ているワナ：なし</span>";
       } else {
-        trapDiv.innerHTML = "<span>⚠ 出ているワナ：</span>" + keys.map(id => {
+        trapDiv.innerHTML = "<span>出ているワナ：</span>" + keys.map(id => {
           const t = TRAPS.find(x => x.id === id);
           return `<span class="trap-chip">${t.icon} ${t.label}</span>`;
         }).join("");
       }
-      document.getElementById("pool-info").textContent = `💎 遺跡の余り宝石: ${leftoverGems}`;
+      document.getElementById("pool-info").innerHTML =
+        `💎 あまった宝石の合計（最後の人がまとめてもらえるよ）: <span class="pool-num">${leftoverGems}</span>`;
+      document.getElementById("deck-count-tag").textContent = `残り ${deck.length}枚`;
     }
 
     function renderHistory() {
@@ -955,7 +1054,7 @@
       if (stillExploring.length === 0) {
         phase = "roundEnd";
         const msg = returningTeams.map(t => t.name).join("・") + " が無事に帰還！ラウンド終了！";
-        setCardDisplay("treasure", "⛺", "全員帰還", "おめでとう！");
+        setCardDisplay("treasure", "⛺", "全員帰還", "おめでとう！", true);
         setMessage(msg);
         renderStatus();
         renderTeams();
@@ -963,11 +1062,10 @@
         return;
       }
 
-      // 次のカードをめくる前に少し焦らす
       renderStatus();
       renderTeams();
       const returnText = returningTeams.length > 0
-        ? `${returningTeams.map(t => t.name).join("・")} が帰還！（余りボーナス +${bonusPerTeam}） `
+        ? `${returningTeams.map(t => t.name).join("・")} が帰還！（あまった宝石 +${bonusPerTeam}） `
         : "";
       drawNextCard(returnText);
     }
@@ -1001,8 +1099,10 @@
             t.choice = "go";
           });
           leftoverGems += rem;
-          setCardDisplay("treasure", card.icon, `+${card.value}`, `1チーム +${share}個（余り ${rem}）`);
-          setMessage(`${prefixMsg}宝石 ${card.value}個 発見！ 進むチームに ${share}個ずつ！`);
+          // 画像②の表示を削除し、カードは大きく数値のみ表示
+          setCardDisplay("treasure", card.icon, `+${card.value}`, "", true);
+          // 画像①の場所に余りを明記
+          setMessage(`${prefixMsg}宝石 ${card.value}個 発見！ 進むチームに ${share}個ずつ！（余り ${rem}個）`);
           phase = "choosing";
         } else {
           if (drawnTraps[card.id]) {
@@ -1012,7 +1112,7 @@
               t.temp = 0;
               t.status = "busted";
             });
-            setCardDisplay("trap-burst", card.icon, "バースト！", `${card.label}が2回目！`);
+            setCardDisplay("trap-burst", card.icon, "アウト！", `${card.label}が2回目！`, true);
             setMessage(`💥 ぎゃー！${card.label}が2回目！残ったチームは宝石0個…`);
             phase = "roundEnd";
           } else {
@@ -1020,8 +1120,8 @@
             drawnTraps[card.id] = true;
             playWarnSound();
             exploringTeams.forEach(t => t.choice = "go");
-            setCardDisplay("trap-warn", card.icon, "注意！", `${card.label}（次でバースト）`);
-            setMessage(`${prefixMsg}⚠ ${card.label}のワナ！次に出たらバーストだよ！`);
+            setCardDisplay("trap-warn", card.icon, "注意！", `${card.label}（あと1回でアウト）`, true);
+            setMessage(`${prefixMsg}⚠ ${card.label}のワナ！同じワナに2回かかるとアウトだよ！`);
             phase = "choosing";
           }
         }
